@@ -1,6 +1,8 @@
 package com.webapp.bidtrax.bid;
 
 
+import com.webapp.bidtrax.bid.dto.BidResponse;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
@@ -8,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -17,6 +20,7 @@ public class BidService {
 
     private final BidAttemptService bidAttemptService;
     private final Clock clock;
+    private final BidRepository bidRepository;
 
     public Bid placeBid(Long auctionId, Long bidderId, BigDecimal amount){
 
@@ -32,5 +36,13 @@ public class BidService {
             }
         }
         throw new IllegalStateException("Unexpected retry exit");
+    }
+
+    @Transactional
+    public List<BidResponse> getBidsForAuction(Long auctionId){
+        return bidRepository.findByAuctionIdOrderByAmountDesc(auctionId)
+                .stream()
+                .map(BidResponse::from)
+                .toList();
     }
 }

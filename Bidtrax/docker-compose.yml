@@ -3,11 +3,11 @@ services:
     image: postgres:16-alpine
     container_name: bidtrax-db
     environment:
-      POSTGRES_USER: bidtax
+      POSTGRES_USER: bidtrax
       POSTGRES_PASSWORD: bidtrax_password
-      POSTGRES_DB: bidtrax-dc
+      POSTGRES_DB: bidtrax-db
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 volumes:

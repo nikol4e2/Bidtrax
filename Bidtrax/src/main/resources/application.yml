@@ -14,3 +14,7 @@ spring:
         format_sql: true
   flyway:
     enabled: true
+app:
+  jwt:
+    secret: bidtrax-super-secret-jwt-signing-key-2026-must-be-32-bytes-long
+    expiration-ms: 86400000

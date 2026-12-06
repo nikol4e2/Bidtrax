@@ -40,7 +40,8 @@ public class BidAttemptService {
             throw new IllegalArgumentException("Bid amount must be greater than current price");
         }
 
-        User bidder = userRepository.getReferenceById(bidderId);
+        User bidder = userRepository.findById(bidderId)
+                .orElseThrow(() -> new IllegalArgumentException("Bidder not found"));
         auction.updateCurrentPrice(amount);
 
         return bidRepository.save(new Bid(amount, auction, bidder));

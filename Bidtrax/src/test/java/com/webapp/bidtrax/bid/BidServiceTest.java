@@ -45,7 +45,7 @@ class BidServiceTest {
     void setUp() {
         fixedClock = Clock.fixed(Instant.parse("2026-12-05T12:00:00Z"), ZoneOffset.UTC);
         bidAttemptService = new BidAttemptService(auctionRepository, bidRepository, userRepository);
-        bidService = new BidService(bidAttemptService, fixedClock);
+        bidService = new BidService(bidAttemptService, fixedClock, bidRepository);
     }
 
     private User createUserWithId(Long id, String email) {
@@ -68,7 +68,7 @@ class BidServiceTest {
         );
 
         when(auctionRepository.findById(10L)).thenReturn(Optional.of(auction));
-        when(userRepository.getReferenceById(2L)).thenReturn(bidder);
+        when(userRepository.findById(2L)).thenReturn(Optional.of(bidder));
         when(bidRepository.save(any(Bid.class))).thenAnswer(inv -> inv.getArgument(0));
 
         Bid result = bidService.placeBid(10L, 2L, new BigDecimal("1050.00"));

@@ -7,7 +7,7 @@ import java.time.Instant;
 
 public record CreateAuctionRequest (
         @NotBlank(message = "Title is required")
-        @Size(max=255, message = "Title must not exceed 255 characters")
+        @Size(max = 255, message = "Title must not exceed 255 characters")
         String title,
 
         String description,
@@ -18,8 +18,5 @@ public record CreateAuctionRequest (
 
         @NotNull(message = "End time is required")
         @Future(message = "End time must be in the future")
-        Instant endsAt,
-
-        @NotNull(message = "Seller ID is required")
-        Long sellerId
+        Instant endsAt
 ){}

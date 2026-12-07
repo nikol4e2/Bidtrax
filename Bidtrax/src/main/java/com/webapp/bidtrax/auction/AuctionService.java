@@ -24,13 +24,13 @@ public class AuctionService {
     private final Clock clock;
 
     @Transactional
-    public AuctionResponse createAuction(CreateAuctionRequest request){
+    public AuctionResponse createAuction(CreateAuctionRequest request, Long sellerId){
         if(!request.endsAt().isAfter(Instant.now(clock)))
         {
             throw new IllegalArgumentException("Auction end time must be in the future");
         }
 
-        User seller = userRepository.findById(request.sellerId()).orElseThrow(
+        User seller = userRepository.findById(sellerId).orElseThrow(
                 ()-> new IllegalArgumentException("Seller not found")
         );
 

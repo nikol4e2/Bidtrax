@@ -3,6 +3,7 @@ package com.webapp.bidtrax.auction;
 
 import com.webapp.bidtrax.auction.dto.AuctionResponse;
 import com.webapp.bidtrax.auction.dto.CreateAuctionRequest;
+import com.webapp.bidtrax.security.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.Response;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -22,9 +24,11 @@ public class AuctionController {
 
 
     @PostMapping
-    public ResponseEntity<AuctionResponse> createAuction (@Valid @RequestBody CreateAuctionRequest request)
-    {
-        AuctionResponse created = auctionService.createAuction(request);
+    public ResponseEntity<AuctionResponse> createAuction(
+            @Valid @RequestBody CreateAuctionRequest request,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        AuctionResponse created = auctionService.createAuction(request, principal.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 

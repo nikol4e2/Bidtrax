@@ -64,4 +64,17 @@ public class GlobalExceptionHandler {
         );
         return ResponseEntity.status(status).body(body);
     }
+    @ExceptionHandler(org.springframework.security.authentication.BadCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleBadCredentials(
+            org.springframework.security.authentication.BadCredentialsException ex
+    ) {
+        HttpStatus status = HttpStatus.UNAUTHORIZED;
+        ErrorResponse body = new ErrorResponse(
+                Instant.now(clock),
+                status.value(),
+                status.getReasonPhrase(),
+                "Invalid email or password"
+        );
+        return ResponseEntity.status(status).body(body);
+    }
 }

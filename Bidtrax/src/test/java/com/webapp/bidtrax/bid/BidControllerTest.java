@@ -4,6 +4,10 @@ import com.webapp.bidtrax.auction.Auction;
 import com.webapp.bidtrax.bid.dto.BidResponse;
 import com.webapp.bidtrax.bid.dto.PlaceBidRequest;
 import com.webapp.bidtrax.common.config.TimeConfig;
+import com.webapp.bidtrax.security.CustomUserDetailsService;
+import com.webapp.bidtrax.security.JwtService;
+import com.webapp.bidtrax.security.SecurityConfig;
+import com.webapp.bidtrax.security.UserPrincipal;
 import com.webapp.bidtrax.user.User;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,26 +26,38 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(BidController.class)
-@Import(TimeConfig.class)
+@Import({TimeConfig.class, SecurityConfig.class})
 class BidControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @Autowired
-    private ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @MockitoBean
     private BidService bidService;
 
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private CustomUserDetailsService customUserDetailsService;
+
+    private UserPrincipal mockPrincipal(Long id, String email) {
+        User u = new User(email, "Marko", "encoded-pw");
+        ReflectionTestUtils.setField(u, "id", id);
+        return new UserPrincipal(u);
+    }
+
     @Test
-    void placeBid_validRequest_returns201() throws Exception {
+    void placeBid_authenticatedValidRequest_returns201() throws Exception {
         User seller = new User("seller@bidtrax.com", "Seller", "pw");
         ReflectionTestUtils.setField(seller, "id", 1L);
 
@@ -64,9 +80,10 @@ class BidControllerTest {
         when(bidService.placeBid(eq(10L), eq(2L), eq(new BigDecimal("1250.00"))))
                 .thenReturn(savedBid);
 
-        PlaceBidRequest request = new PlaceBidRequest(2L, new BigDecimal("1250.00"));
+        PlaceBidRequest request = new PlaceBidRequest(new BigDecimal("1250.00"));
 
         mockMvc.perform(post("/api/v1/auctions/10/bids")
+                        .with(user(mockPrincipal(2L, "bidder@bidtrax.com")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
@@ -76,13 +93,24 @@ class BidControllerTest {
     }
 
     @Test
+    void placeBid_unauthenticated_returns403() throws Exception {
+        PlaceBidRequest request = new PlaceBidRequest(new BigDecimal("1250.00"));
+
+        mockMvc.perform(post("/api/v1/auctions/10/bids")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void placeBid_lowerThanCurrentPrice_returns400() throws Exception {
         when(bidService.placeBid(eq(10L), eq(2L), eq(new BigDecimal("900.00"))))
                 .thenThrow(new IllegalArgumentException("Bid amount must be greater than current price"));
 
-        PlaceBidRequest request = new PlaceBidRequest(2L, new BigDecimal("900.00"));
+        PlaceBidRequest request = new PlaceBidRequest(new BigDecimal("900.00"));
 
         mockMvc.perform(post("/api/v1/auctions/10/bids")
+                        .with(user(mockPrincipal(2L, "bidder@bidtrax.com")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
@@ -95,9 +123,10 @@ class BidControllerTest {
         when(bidService.placeBid(eq(10L), eq(2L), eq(new BigDecimal("1300.00"))))
                 .thenThrow(new IllegalStateException("Could not place bid due to high concurrency, try again"));
 
-        PlaceBidRequest request = new PlaceBidRequest(2L, new BigDecimal("1300.00"));
+        PlaceBidRequest request = new PlaceBidRequest(new BigDecimal("1300.00"));
 
         mockMvc.perform(post("/api/v1/auctions/10/bids")
+                        .with(user(mockPrincipal(2L, "bidder@bidtrax.com")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict())
@@ -105,7 +134,7 @@ class BidControllerTest {
     }
 
     @Test
-    void getBidsForAuction_returnsBidHistory() throws Exception {
+    void getBidsForAuction_publicEndpoint_returnsBidHistory() throws Exception {
         BidResponse bid = new BidResponse(
                 55L,
                 new BigDecimal("1250.00"),

@@ -43,7 +43,7 @@ public class JwtService {
 
     public String extractEmail(String token)
     {
-        return parseClaims(token).getSubjet();
+        return parseClaims(token).getSubject();
     }
 
     public boolean isTokenValid(String token, UserPrincipal userPrincipal) {

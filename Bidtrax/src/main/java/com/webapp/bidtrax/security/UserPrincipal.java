@@ -14,14 +14,14 @@ public class UserPrincipal implements UserDetails {
 
     private final Long id;
     private final String email;
-    private final String passwrod;
+    private final String password;
     private final Collection<? extends GrantedAuthority> authorities;
 
     public UserPrincipal(User user)
     {
         this.id = user.getId();
         this.email = user.getEmail();
-        this.passwrod = user.getPassword();
+        this.password = user.getPassword();
         this.authorities = List.of(new SimpleGrantedAuthority("ROLE_USER"));
     }
 

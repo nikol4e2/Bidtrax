@@ -74,6 +74,10 @@ public class Auction {
 
 
     public void close(User winner) {
+        if(this.status != AuctionStatus.ACTIVE) {
+            return;
+        }
+
         this.status = AuctionStatus.ENDED;
         this.winner = winner;
     }

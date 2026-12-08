@@ -1,14 +1,37 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: bidtrax-db
+    container_name: bidtrax-postgres
     environment:
+      POSTGRES_DB: bidtrax-db
       POSTGRES_USER: bidtrax
       POSTGRES_PASSWORD: bidtrax_password
-      POSTGRES_DB: bidtrax-db
     ports:
       - "5433:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - bidtrax_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bidtrax -d bidtrax-db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bidtrax-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bidtrax-db
+      SPRING_DATASOURCE_USERNAME: bidtrax
+      SPRING_DATASOURCE_PASSWORD: bidtrax_password
+      APP_JWT_SECRET: bidtrax-super-secret-jwt-signing-key-2026-must-be-32-bytes-long
+      APP_JWT_EXPIRATION_MS: 86400000
+
 volumes:
-  postgres_data:
+  bidtrax_pgdata:

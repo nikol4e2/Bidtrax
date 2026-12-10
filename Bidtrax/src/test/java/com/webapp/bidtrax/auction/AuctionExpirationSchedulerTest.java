@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
@@ -31,6 +32,9 @@ class AuctionExpirationSchedulerTest {
     @Mock
     private BidRepository bidRepository;
 
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
     private Clock fixedClock;
     private AuctionClosingService closingService;
     private AuctionExpirationScheduler scheduler;
@@ -38,7 +42,7 @@ class AuctionExpirationSchedulerTest {
     @BeforeEach
     void setUp() {
         fixedClock = Clock.fixed(Instant.parse("2026-12-08T16:00:00Z"), ZoneOffset.UTC);
-        closingService = new AuctionClosingService(bidRepository,auctionRepository);
+        closingService = new AuctionClosingService(bidRepository,auctionRepository,eventPublisher,fixedClock);
         scheduler = new AuctionExpirationScheduler(auctionRepository, closingService, fixedClock);
     }
 

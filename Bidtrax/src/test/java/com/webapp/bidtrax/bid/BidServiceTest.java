@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -37,6 +38,9 @@ class BidServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private ApplicationEventPublisher applicationEventPublisher;
+
     private Clock fixedClock;
     private BidAttemptService bidAttemptService;
     private BidService bidService;
@@ -44,7 +48,7 @@ class BidServiceTest {
     @BeforeEach
     void setUp() {
         fixedClock = Clock.fixed(Instant.parse("2026-12-05T12:00:00Z"), ZoneOffset.UTC);
-        bidAttemptService = new BidAttemptService(auctionRepository, bidRepository, userRepository);
+        bidAttemptService = new BidAttemptService(auctionRepository, bidRepository, userRepository,applicationEventPublisher);
         bidService = new BidService(bidAttemptService, fixedClock, bidRepository);
     }
 

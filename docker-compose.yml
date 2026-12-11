@@ -8,30 +8,30 @@ services:
       POSTGRES_PASSWORD: bidtrax_password
     ports:
       - "5433:5432"
-    volumes:
-      - bidtrax_pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U bidtrax -d bidtrax-db"]
       interval: 5s
       timeout: 5s
       retries: 5
 
-  app:
+  backend:
     build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: bidtrax-app
+      context: ./Bidtrax
     depends_on:
       postgres:
         condition: service_healthy
-    ports:
-      - "8080:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bidtrax-db
       SPRING_DATASOURCE_USERNAME: bidtrax
       SPRING_DATASOURCE_PASSWORD: bidtrax_password
-      APP_JWT_SECRET: bidtrax-super-secret-jwt-signing-key-2026-must-be-32-bytes-long
-      APP_JWT_EXPIRATION_MS: 86400000
+      JWT_SECRET: change-this-super-secret-jwt-key-in-production-min-32-chars
+    ports:
+      - "8080:8080"
 
-volumes:
-  bidtrax_pgdata:
+  frontend:
+    build:
+      context: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"

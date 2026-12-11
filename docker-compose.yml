@@ -25,9 +25,11 @@ services:
       SPRING_DATASOURCE_USERNAME: bidtrax
       SPRING_DATASOURCE_PASSWORD: bidtrax_password
       JWT_SECRET: change-this-super-secret-jwt-key-in-production-min-32-chars
-    ports:
-      - "8080:8080"
-
+    #ports:
+      #- "8080:8080" Smeneto e so expose zaradi moznosta za podiganje povekje instanci, so ports samo ja mapira taa porta, a preku expose komunicira sekako so instancite preku taa porta
+    expose:
+    - "8080"
+    
   frontend:
     build:
       context: ./frontend

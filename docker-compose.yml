@@ -14,21 +14,37 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: bidtrax_redis
+    ports:
+     - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   backend:
     build:
       context: ./Bidtrax
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bidtrax-db
       SPRING_DATASOURCE_USERNAME: bidtrax
       SPRING_DATASOURCE_PASSWORD: bidtrax_password
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
       JWT_SECRET: change-this-super-secret-jwt-key-in-production-min-32-chars
+    expose:
+      - "8080"
     #ports:
       #- "8080:8080" Smeneto e so expose zaradi moznosta za podiganje povekje instanci, so ports samo ja mapira taa porta, a preku expose komunicira sekako so instancite preku taa porta
-    expose:
-    - "8080"
+   
     
   frontend:
     build:

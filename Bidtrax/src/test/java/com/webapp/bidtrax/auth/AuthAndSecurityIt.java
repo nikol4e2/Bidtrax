@@ -1,5 +1,7 @@
 package com.webapp.bidtrax.auth;
 
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.utility.DockerImageName;
 import tools.jackson.databind.ObjectMapper;
 import com.webapp.bidtrax.auction.dto.CreateAuctionRequest;
 import com.webapp.bidtrax.auth.dto.AuthResponse;
@@ -36,6 +38,11 @@ public class AuthAndSecurityIt {
     @Container
     @ServiceConnection
     static PostgreSQLContainer postgres=new PostgreSQLContainer("postgres:16-alpine");
+
+    @Container
+    @ServiceConnection(name = "redis")
+    static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
+            .withExposedPorts(6379);
 
     @Autowired
     private MockMvc mockMvc;

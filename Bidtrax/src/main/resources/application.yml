@@ -14,6 +14,10 @@ spring:
         format_sql: true
   flyway:
     enabled: true
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
 app:
   jwt:
     secret: bidtrax-super-secret-jwt-signing-key-2026-must-be-32-bytes-long

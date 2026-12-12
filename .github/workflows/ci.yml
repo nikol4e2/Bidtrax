@@ -42,7 +42,8 @@ jobs:
 
       - name: Wait for frontend & backend to be ready
         run: |
-          timeout 90 bash -c 'until curl -sf http://localhost:3000 > /dev/null; do sleep 2; done'
+          timeout 90 bash -c 'until curl -sf http://localhost:3000/api/v1/auctions > /dev/null; do sleep 2; done'
+          echo "Frontend and backend are ready!"
 
       - name: Install Playwright & run E2E suite
         working-directory: ./frontend
@@ -53,6 +54,14 @@ jobs:
           npx playwright install --with-deps chromium
           npx playwright test
         continue-on-error: false
+
+      - name: Dump Docker logs on failure
+        if: failure()
+        run: |
+          docker compose ps
+          docker compose logs --tail=80 backend
+          docker compose logs --tail=40 redis
+          docker compose logs --tail=40 frontend
 
       - name: Tear down Docker Compose
         if: always()

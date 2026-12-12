@@ -62,6 +62,7 @@ jobs:
           docker compose logs --tail=80 backend
           docker compose logs --tail=40 redis
           docker compose logs --tail=40 frontend
+          cat frontend/test-results/**/error-context.md || true
 
       - name: Tear down Docker Compose
         if: always()

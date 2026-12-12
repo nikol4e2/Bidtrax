@@ -15,9 +15,9 @@ async function request(path,options={})
     const res=await fetch(`${API_BASE}${path}`, {...options,headers});
 
 
-    if(!res.ok){
-        const errBody= await res.json().catch(()=>null);
-        throw new Error(errBody?.message || "Request failed");
+    if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(errBody?.message || `Request failed (${res.status}) on ${API_BASE}${path}`);
     }
     return res.json();
 

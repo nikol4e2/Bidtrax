@@ -45,6 +45,12 @@ jobs:
           timeout 90 bash -c 'until curl -sf http://localhost:3000/api/v1/auctions > /dev/null; do sleep 2; done'
           echo "Frontend and backend are ready!"
 
+      - name: Smoke test register endpoint
+        run: |
+          curl -i -X POST http://localhost:3000/api/v1/auth/register \
+            -H "Content-Type: application/json" \
+            -d '{"email":"smoke@bidtrax.com","displayName":"Smoke","password":"StrongPass123!"}'
+
       - name: Install Playwright & run E2E suite
         working-directory: ./frontend
         env:

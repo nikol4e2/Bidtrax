@@ -228,3 +228,15 @@ The project uses a two-tier automated test suite executed on every push via **Gi
    npm run test:e2e
    ```
    - **Playwright Multi-Context E2E (`live-bidding.spec.js`):** Spins up two isolated browser contexts (seller and bidder) and verifies real-time WebSocket price and bid history updates without page reloads.
+3. ** Concurrency & Load Testing (k6)
+
+To validate optimistic locking (`@Version`) and multi-instance consistency under high contention, `load-tests/bidding-spike.js` simulates **150 concurrent bidders** (`450` total bid attempts) competing on a single auction behind Nginx with **2 Spring Boot backend replicas** (`--scale backend=2`) and Redis Pub/Sub enabled.
+
+| Metric | Result | What It Proves |
+| :--- | :---: | :--- |
+| **Total Bid Attempts** | `450` | 150 concurrent VUs × 3 rapid bids on 1 auction |
+| **Accepted Bids (`201`)** | `32` | Strictly monotonically increasing prices persisted |
+| **Business Rejected (`422`)** | `413` | Stale bids rejected cleanly once `currentPrice` advanced |
+| **Optimistic Conflicts (`409`)** | `5` | Simultaneous row updates caught by JPA `@Version` |
+| **Unexpected / Server Errors (`5xx`)** | `0` | Zero deadlocks, race conditions, or lost updates |
+| **Latency (`p95`)** | `584 ms` | End-to-end across Nginx, 2x Spring Boot, PostgreSQL & Redis |

@@ -9,6 +9,14 @@
 Full-stack real-time online auction platform built with **Java 21**, **Spring Boot 4.1**, **PostgreSQL 16**, and **React**. Designed around concurrency safety under simultaneous bidding, transactional WebSocket broadcasting, stateless JWT authentication, and automated auction lifecycle management.
 
 ---
+## System Architecture
+
+![Bidtrax System Architecture](docs/architecture.jpeg)
+
+* **Nginx:** Serves the React SPA and acts as a reverse proxy / round-robin load balancer for HTTP REST and WebSocket (STOMP) traffic.
+* **Scaled Spring Boot Backend (`backend-1`, `backend-2`):** Handles stateless REST API requests alongside stateful STOMP WebSocket sessions.
+* **Redis Pub/Sub:** Performs fire-and-forget event fan-out across all backend replicas to sync live bids to connected clients.
+* **PostgreSQL:** Primary transactional data store hosting the `shedlock` table for distributed scheduled-task locking.
 
 ## Key Architectural Decisions & Engineering Deep Dive
 
